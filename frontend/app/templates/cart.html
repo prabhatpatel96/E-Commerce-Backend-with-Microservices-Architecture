@@ -1,0 +1,15 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Your Cart</h3>
+<table class="table table-striped">
+<thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+<tbody>
+{% for i in cart %}
+<tr><td>{{ i.name }}</td><td>{{ i.qty }}</td>
+<td>₹ {{ "%.2f"|format(i.price) }}</td><td>₹ {{ "%.2f"|format(i.price * i.qty) }}</td></tr>
+{% endfor %}
+</tbody></table>
+<h4>Total: ₹ {{ "%.2f"|format(total) }}</h4>
+<form method="post" action="/checkout"><button class="btn btn-success">Checkout</button></form>
+{% endblock %}

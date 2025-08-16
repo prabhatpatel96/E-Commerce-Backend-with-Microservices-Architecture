@@ -1,0 +1,72 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+      POSTGRES_DB: ecommerce
+    ports: ["5432:5432"]
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+
+  user_service:
+    build: ./user_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://appuser:apppass@postgres:5432/ecommerce
+      JWT_SECRET: supersecretchange
+    depends_on: [postgres]
+    ports: ["8001:8000"]
+
+  product_service:
+    build: ./product_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://appuser:apppass@postgres:5432/ecommerce
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [postgres, redis]
+    ports: ["8002:8000"]
+
+  order_service:
+    build: ./order_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://appuser:apppass@postgres:5432/ecommerce
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672//
+    depends_on: [postgres, redis, rabbitmq]
+    ports: ["8003:8000"]
+
+  payment_service:
+    build: ./payment_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://appuser:apppass@postgres:5432/ecommerce
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672//
+    depends_on: [postgres, rabbitmq]
+    ports: ["8004:8000"]
+
+  recommendation_service:
+    build: ./recommendation_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://appuser:apppass@postgres:5432/ecommerce
+    depends_on: [postgres]
+    ports: ["8005:8000"]
+
+  frontend:
+    build: ./frontend
+    environment:
+      USER_SVC_URL: http://user_service:8000
+      PRODUCT_SVC_URL: http://product_service:8000
+      ORDER_SVC_URL: http://order_service:8000
+      PAYMENT_SVC_URL: http://payment_service:8000
+      RECO_SVC_URL: http://recommendation_service:8000
+    depends_on: [user_service, product_service, order_service, payment_service, recommendation_service]
+    ports: ["8080:8000"]
+
+volumes:
+  pgdata:

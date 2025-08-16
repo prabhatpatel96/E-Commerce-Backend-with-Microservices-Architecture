@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Order #{{ order.id }}</h3>
+<p>Status: <span class="badge bg-info">{{ order.status }}</span></p>
+<h5>Items</h5>
+<ul>
+{% for i in order.items %}
+  <li>{{ i.qty }} × {{ i.name }} — ₹ {{ "%.2f"|format(i.price) }}</li>
+{% endfor %}
+</ul>
+<h4>Total Paid: ₹ {{ "%.2f"|format(order.total) }}</h4>
+<a class="btn btn-primary" href="/">Back to shop</a>
+{% endblock %}

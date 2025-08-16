@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Products</h3>
+<div class="row">
+{% for p in products %}
+  <div class="col-md-4">
+    <div class="card mb-3"><div class="card-body">
+      <h5 class="card-title">{{ p.name }}</h5>
+      <p class="card-text">{{ p.description }}</p>
+      <p class="card-text fw-bold">₹ {{ "%.2f"|format(p.price) }}</p>
+      <form method="post" action="/cart/add">
+        <input type="hidden" name="product_id" value="{{ p.id }}"/>
+        <input class="form-control mb-2" name="qty" type="number" value="1" min="1"/>
+        <button class="btn btn-primary w-100" type="submit">Add to Cart</button>
+      </form>
+    </div></div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
